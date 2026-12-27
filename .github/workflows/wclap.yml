@@ -1,0 +1,21 @@
+name: WebCLAP
+
+on:
+  push:
+    branches: [wclap]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release the bundles if they pass
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  wclap:
+    uses: plugin-circuit-external/circuit-forge/.github/workflows/port.yml@main
+    with:
+      name: mda-ambience mda-bandisto mda-beatbox mda-degrade mda-delay mda-detune mda-dither mda-dx10 mda-dynamics mda-envelope mda-epiano mda-image mda-jx10 mda-limiter mda-loudness mda-overdrive mda-piano mda-rezfilter mda-ringmod mda-shepard mda-splitter mda-stereo mda-subsynth mda-testtone
+      release: ${{ inputs.release == true }}

@@ -1,0 +1,131 @@
+title = "MDA plugins"
+description = "24 effects and instruments"
+authors = ["Paul Kellett", "Matthijs Hollemans"]
+license = "MIT"
+homepage = "https://github.com/hollance/mda-plugins-juce"
+
+[bundle.mda-ambience]
+title = "MDA Ambience"
+description = "Small space reverb that simulates a distant microphone"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Ambience"
+
+[bundle.mda-bandisto]
+title = "MDA Bandisto"
+description = "Distortion in three frequency bands"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Bandisto"
+
+[bundle.mda-beatbox]
+title = "MDA BeatBox"
+description = "Drum replacer: kick, snare and hi-hat play when the input does"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/BeatBox"
+
+[bundle.mda-degrade]
+title = "MDA Degrade"
+description = "Low bit depth and sample rate of early digital samplers"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Degrade"
+
+[bundle.mda-delay]
+title = "MDA Delay"
+description = "Simple stereo delay with feedback tone control"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Delay"
+
+[bundle.mda-detune]
+title = "MDA Detune"
+description = "Thickens a sound with one copy tuned down and one up"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Detune"
+
+[bundle.mda-dither]
+title = "MDA Dither"
+description = "Dither and noise shaping for shorter word lengths"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Dither"
+
+[bundle.mda-dx10]
+title = "MDA DX10"
+description = "Simple FM synthesizer with 8 voices"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/DX10"
+
+[bundle.mda-dynamics]
+title = "MDA Dynamics"
+description = "Compressor, limiter and gate"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Dynamics"
+
+[bundle.mda-envelope]
+title = "MDA Envelope"
+description = "Envelope follower and VCA"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Envelope"
+
+[bundle.mda-epiano]
+title = "MDA EPiano"
+description = "Rhodes electric piano"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/EPiano"
+
+[bundle.mda-image]
+title = "MDA Image"
+description = "Stereo width and position, mid/side encoder and decoder"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Image"
+
+[bundle.mda-jx10]
+title = "MDA JX10"
+description = "Analog style synthesizer with two oscillators and 8 voices"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/JX10"
+
+[bundle.mda-limiter]
+title = "MDA Limiter"
+description = "Limiter in the style of optical ones"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Limiter"
+
+[bundle.mda-loudness]
+title = "MDA Loudness"
+description = "Bass balance after equal loudness contours"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Loudness"
+
+[bundle.mda-overdrive]
+title = "MDA Overdrive"
+description = "Soft distortion"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Overdrive"
+
+[bundle.mda-piano]
+title = "MDA Piano"
+description = "Acoustic piano"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Piano"
+
+[bundle.mda-rezfilter]
+title = "MDA RezFilter"
+description = "Resonant filter with LFO and envelope follower"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/RezFilter"
+
+[bundle.mda-ringmod]
+title = "MDA RingMod"
+description = "Simple ring modulator with feedback"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/RingMod"
+
+[bundle.mda-shepard]
+title = "MDA Shepard"
+description = "Tone that seems to rise or fall for ever"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Shepard"
+
+[bundle.mda-splitter]
+title = "MDA Splitter"
+description = "Splits a sound by frequency and level"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Splitter"
+
+[bundle.mda-stereo]
+title = "MDA Stereo"
+description = "Artificial width for a mono signal"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Stereo"
+
+[bundle.mda-subsynth]
+title = "MDA SubSynth"
+description = "Adds low frequencies in four ways"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/SubSynth"
+
+[bundle.mda-testtone]
+title = "MDA TestTone"
+description = "Test signals: sine, sweeps, impulses, white and pink noise"
+homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/TestTone"
+check_state = "wclap/testtone-sine.bin"
+
+[upstream]
+repository = "https://github.com/hollance/mda-plugins-juce"
+commit = "552702479a9eac534f3abbf6e878a5eab473e0cb"
+changes = "Built for WebAssembly, with the editor as a separate web module. The filters of JX10 and RezFilter recover when they get unstable, JX10 leaves no notes hanging after a change of its mode, the instruments take up to 1000 events per block, BeatBox's hi-hat works at 192 kHz, Detune sounds the same after a reset, and states with invalid numbers are refused."

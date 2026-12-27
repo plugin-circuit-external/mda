@@ -44,7 +44,7 @@ private:
     void resetState();
     void synth();
 
-    float sampleRate;
+    float sampleRate = 44100.0f;
 
     float hthr;           // hi-hat threshold
     float hfil;           // high-pass filter state

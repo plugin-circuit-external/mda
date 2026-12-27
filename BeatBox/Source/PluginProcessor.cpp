@@ -182,7 +182,9 @@ void MDABeatBoxAudioProcessor::update()
 
     // After how many samples the hi-hat is allowed to repeat.
     float param2 = apvts.getRawParameterValue("Hat Rate")->load();
-    hdel = int((0.04f + 0.2f * param2) * sampleRate);
+    // The position stops at the end of the sample, so a longer time (above 166 kHz)
+    // would never be over.
+    hdel = std::min(int((0.04f + 0.2f * param2) * sampleRate), hbuflen - 2);
 
     // Convert from decibels (-80 dB ... +12 dB) to a linear value.
     float param3 = apvts.getRawParameterValue("Hat Mix")->load();
@@ -366,7 +368,11 @@ void MDABeatBoxAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, ju
 
 juce::AudioProcessorEditor *MDABeatBoxAudioProcessor::createEditor()
 {
+#if MDA_HEADLESS
+    return nullptr;
+#else
     return new juce::GenericAudioProcessorEditor(*this);
+#endif
 }
 
 void MDABeatBoxAudioProcessor::getStateInformation(juce::MemoryBlock &destData)
@@ -378,6 +384,11 @@ void MDABeatBoxAudioProcessor::setStateInformation(const void *data, int sizeInB
 {
     std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
     if (xml.get() != nullptr && xml->hasTagName(apvts.state.getType())) {
+        // Not a number would get into the filters and silence the plug-in for good.
+        for (auto *param : xml->getChildIterator()) {
+            if (!std::isfinite(param->getDoubleAttribute("value"))) { return; }
+        }
+
         apvts.replaceState(juce::ValueTree::fromXml(*xml));
     }
 }

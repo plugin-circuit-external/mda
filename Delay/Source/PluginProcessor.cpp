@@ -272,7 +272,11 @@ void MDADelayAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce
 
 juce::AudioProcessorEditor *MDADelayAudioProcessor::createEditor()
 {
+#if MDA_HEADLESS
+    return nullptr;
+#else
     return new juce::GenericAudioProcessorEditor(*this);
+#endif
 }
 
 void MDADelayAudioProcessor::getStateInformation(juce::MemoryBlock &destData)
@@ -284,6 +288,11 @@ void MDADelayAudioProcessor::setStateInformation(const void *data, int sizeInByt
 {
     std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
     if (xml.get() != nullptr && xml->hasTagName(apvts.state.getType())) {
+        // Not a number would get into the filters and silence the plug-in for good.
+        for (auto *param : xml->getChildIterator()) {
+            if (!std::isfinite(param->getDoubleAttribute("value"))) { return; }
+        }
+
         apvts.replaceState(juce::ValueTree::fromXml(*xml));
     }
 }

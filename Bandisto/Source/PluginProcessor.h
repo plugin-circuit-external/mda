@@ -43,7 +43,7 @@ private:
     void update();
     void resetState();
 
-    float sampleRate;
+    float sampleRate = 44100.0f;
     float driv1, trim1;   // drive and gain for low band
     float driv2, trim2;   // ... mid band
     float driv3, trim3;   // ... high band

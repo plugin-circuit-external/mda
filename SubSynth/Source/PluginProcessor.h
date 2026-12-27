@@ -44,7 +44,7 @@ private:
     void resetState();
 
     // Used to calculate the release time in milliseconds in the UI.
-    float _sampleRate;
+    float _sampleRate = 44100.0f;
 
     // The kind of sub-bass sound to add.
     int _type;

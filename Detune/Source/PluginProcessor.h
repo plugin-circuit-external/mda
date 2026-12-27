@@ -48,7 +48,7 @@ private:
     float buf[BUFMAX];  // circular buffer for delay line (mono)
     float win[BUFMAX];  // crossfade window
 
-    float sampleRate;
+    float sampleRate = 44100.0f;
     int buflen;         // delay length
 
     int pos0;           // write pointer in the circular buffer

@@ -46,7 +46,7 @@ private:
     void flushBuffers();
 
     // Delay lines. The maximum length of these is hardcoded to 1024 samples.
-    float *_buf1, *_buf2, *_buf3, *_buf4;
+    float _buf1[1024] = {}, _buf2[1024] = {}, _buf3[1024] = {}, _buf4[1024] = {};
 
     // Read position in the delay buffers.
     int _pos;

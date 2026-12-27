@@ -682,9 +682,13 @@ void DX10AudioProcessor::noteOn(int note, int velocity)
 
 juce::AudioProcessorEditor *DX10AudioProcessor::createEditor()
 {
+#if MDA_HEADLESS
+    return nullptr;
+#else
     auto editor = new juce::GenericAudioProcessorEditor(*this);
     editor->setSize(500, 1000);
     return editor;
+#endif
 }
 
 void DX10AudioProcessor::getStateInformation(juce::MemoryBlock &destData)
@@ -696,6 +700,11 @@ void DX10AudioProcessor::setStateInformation(const void *data, int sizeInBytes)
 {
     std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
     if (xml.get() != nullptr && xml->hasTagName(apvts.state.getType())) {
+        // Not a number would get into the filters and silence the plug-in for good.
+        for (auto *param : xml->getChildIterator()) {
+            if (!std::isfinite(param->getDoubleAttribute("value"))) { return; }
+        }
+
         apvts.replaceState(juce::ValueTree::fromXml(*xml));
     }
 }

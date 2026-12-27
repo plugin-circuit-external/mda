@@ -129,6 +129,7 @@ private:
     void createPrograms();
     void processEvents(juce::MidiBuffer &midiMessages);
     void noteOn(int note, int velocity);
+    void releaseVoice(Voice &voice);
 
     // The factory presets.
     std::vector<JX10Program> _programs;
@@ -141,7 +142,7 @@ private:
 
     // MIDI note on / note off events for the current block. Each event is
     // described by 3 values: delta time, note number, velocity.
-    static const int EVENTBUFFER = 120;
+    static const int EVENTBUFFER = 3000;
     int _notes[EVENTBUFFER + 8];
 
     // Special event code that marks the end of the MIDI events list.

@@ -185,6 +185,10 @@ void MDARezFilterAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, 
             b0 += f * (gain * a - b0 + tmp * (b0 - b1));
             b1 += f * (b0 - b1);
 
+            // The filter is unstable at some high settings. It starts anew then,
+            // or it would stay silent for good after reaching infinity.
+            if (!(std::abs(b0) < 1000.0f)) { b0 = b1 = 0.0f; }
+
             /*
             // Alternative implementation also found in the original code:
             float o = 1.0f - f;
@@ -253,6 +257,7 @@ void MDARezFilterAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, 
             float tmp = q + q * (1.0f + f * (1.0f + 1.1f * f));
             b0 += f * (gain * a - b0 + tmp * (b0 - b1));
             b1 += f * (b0 - b1);
+            if (!(std::abs(b0) < 1000.0f)) { b0 = b1 = 0.0f; }
 
             out1[i] = b1;
             out2[i] = b1;
@@ -272,7 +277,11 @@ void MDARezFilterAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, 
 
 juce::AudioProcessorEditor *MDARezFilterAudioProcessor::createEditor()
 {
+#if MDA_HEADLESS
+    return nullptr;
+#else
     return new juce::GenericAudioProcessorEditor(*this);
+#endif
 }
 
 void MDARezFilterAudioProcessor::getStateInformation(juce::MemoryBlock &destData)
@@ -284,6 +293,11 @@ void MDARezFilterAudioProcessor::setStateInformation(const void *data, int sizeI
 {
     std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
     if (xml.get() != nullptr && xml->hasTagName(apvts.state.getType())) {
+        // Not a number would get into the filters and silence the plug-in for good.
+        for (auto *param : xml->getChildIterator()) {
+            if (!std::isfinite(param->getDoubleAttribute("value"))) { return; }
+        }
+
         apvts.replaceState(juce::ValueTree::fromXml(*xml));
     }
 }

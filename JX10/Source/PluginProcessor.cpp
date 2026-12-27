@@ -866,6 +866,11 @@ void JX10AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::Mi
                         // done to make the filter behave better at higher frequencies.
                         V->f0 += V->ff * V->f1;
                         V->f1 -= V->ff * (V->f0 + fq * V->f1 - x - V->f2);
+
+                        // Beyond this the soft limit grows without bounds, up to infinity. The
+                        // filter starts anew then.
+                        if (!(std::abs(V->f1) < 3.16f)) { V->f0 = V->f1 = 0.0f; }
+
                         V->f1 -= 0.2f * V->f1 * V->f1 * V->f1;  // soft limit
                         V->f2 = x;
 
@@ -917,6 +922,15 @@ void JX10AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::Mi
     _notes[0] = EVENTS_DONE;
 }
 
+void JX10AudioProcessor::releaseVoice(Voice &voice)
+{
+    voice.envl  = 0.0f;
+    voice.envd  = _envRelease;
+    voice.fenvl = 0.0f;
+    voice.fenvd = _filterRelease;
+    voice.note  = 0;
+}
+
 void JX10AudioProcessor::noteOn(int note, int velocity)
 {
     if (velocity > 0) {  // note on
@@ -940,6 +954,7 @@ void JX10AudioProcessor::noteOn(int note, int velocity)
                 // the F, the synth sees that E is still held down and it will change
                 // the mono voice to play E again, until that is released too.
                 for (int tmp = NVOICES - 1; tmp > 0; tmp--) {
+                    releaseVoice(_voices[tmp]);  // still plays after a change from POLY
                     _voices[tmp].note = _voices[tmp - 1].note;
                 }
 
@@ -1170,6 +1185,11 @@ void JX10AudioProcessor::noteOn(int note, int velocity)
         // In one of the MONO modes and the currently playing note is released?
         if ((_mode & 4) && (_voices[0].note == note)) {
 
+            // The same key may be queued, too, if it was pressed twice.
+            for (int tmp = NVOICES - 1; tmp > 0; tmp--) {
+                if (_voices[tmp].note == note) { releaseVoice(_voices[tmp]); }
+            }
+
             // Are there any older notes queued? Note that some of these may have
             // been released in the mean time, in which case `voice.note` was set
             // to 0 or SUSTAIN (in the loop from the else clause below). This means
@@ -1184,7 +1204,7 @@ void JX10AudioProcessor::noteOn(int note, int velocity)
             if (held > 0) {
                 // Put this note into voice 0 (note: v is always 0 here).
                 _voices[v].note = _voices[held].note;
-                _voices[held].note = 0;
+                releaseVoice(_voices[held]);
 
                 // Calculate the new period based on this note number. These are the
                 // same formulas as above.
@@ -1236,9 +1256,13 @@ void JX10AudioProcessor::noteOn(int note, int velocity)
 
 juce::AudioProcessorEditor *JX10AudioProcessor::createEditor()
 {
+#if MDA_HEADLESS
+    return nullptr;
+#else
     auto editor = new juce::GenericAudioProcessorEditor(*this);
     editor->setSize(500, 1000);
     return editor;
+#endif
 }
 
 void JX10AudioProcessor::getStateInformation(juce::MemoryBlock &destData)
@@ -1250,6 +1274,11 @@ void JX10AudioProcessor::setStateInformation(const void *data, int sizeInBytes)
 {
     std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
     if (xml.get() != nullptr && xml->hasTagName(apvts.state.getType())) {
+        // Not a number would get into the filters and silence the plug-in for good.
+        for (auto *param : xml->getChildIterator()) {
+            if (!std::isfinite(param->getDoubleAttribute("value"))) { return; }
+        }
+
         apvts.replaceState(juce::ValueTree::fromXml(*xml));
     }
 }
