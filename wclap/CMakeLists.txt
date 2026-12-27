@@ -31,10 +31,10 @@ set(PLUGINS
     "mda-piano|Piano|428|400|instrument,sampler,piano"
     "mda-rezfilter|RezFilter|428|400|filter"
     "mda-ringmod|RingMod|428|180|ring-modulator"
-    "mda-shepard|Shepard|428|140|utility"
+    "mda-shepard|Shepard|428|140|synthesizer"
     "mda-splitter|Splitter|428|300|utility"
     "mda-stereo|Stereo|428|260|utility,mixing"
-    "mda-subsynth|SubSynth|428|260|distortion"
+    "mda-subsynth|SubSynth|428|260|equalizer"
     "mda-testtone|TestTone|428|340|utility"
 )
 
@@ -93,13 +93,21 @@ if(CIRCUIT_FORGE_VARIANT STREQUAL "editor")
     circuit_forge_editor(plugin_editor BUNDLE "${BUNDLE}" PAGE "${PAGE}")
 else()
     string(REPLACE "," "\",\"" FEATURE_STRINGS "${FEATURES}")
+    # module.cpp puts its guard around the original's processor
+    file(READ "${ROOT}/${FOLDER}/Source/PluginProcessor.cpp" ORIGINAL_PROCESSOR)
+    if(NOT ORIGINAL_PROCESSOR MATCHES "createPluginFilter\\(\\)[ \r\n]*{[ \r\n]*return new ([A-Za-z0-9]+)")
+        message(FATAL_ERROR "${CIRCUIT_FORGE_BUNDLE} has no createPluginFilter")
+    endif()
+    set(PROCESSOR "${CMAKE_MATCH_1}")
     add_executable(plugin_module module.cpp "${CIRCUIT_FORGE}/modules/wclap_juce/plugin.cpp")
     target_link_libraries(plugin_module PRIVATE plugin_processor)
+    target_include_directories(plugin_module PRIVATE "${ROOT}/${FOLDER}/Source")
     set_source_files_properties(module.cpp PROPERTIES COMPILE_DEFINITIONS
-        "MDA_WIDTH=${WIDTH};MDA_HEIGHT=${HEIGHT};MDA_FOLDER=\"${FOLDER}\";MDA_DESCRIPTION=\"${DESCRIPTION}\";MDA_FEATURES=\"${FEATURE_STRINGS}\"")
+        "MDA_PROCESSOR=${PROCESSOR};MDA_WIDTH=${WIDTH};MDA_HEIGHT=${HEIGHT};MDA_FOLDER=\"${FOLDER}\";MDA_DESCRIPTION=\"${DESCRIPTION}\";MDA_FEATURES=\"${FEATURE_STRINGS}\"")
     if(FEATURES MATCHES "instrument") # the four with factory programs
         target_compile_definitions(plugin_module PRIVATE JUCE_WEBCLAP_PROGRAMS=1)
     endif()
+    set_source_files_properties("${CIRCUIT_FORGE}/modules/wclap_juce/plugin.cpp" PROPERTIES COMPILE_DEFINITIONS createPluginFilter=createGuardedPlugin)
     circuit_forge_module(plugin_module BUNDLE "${BUNDLE}")
     add_custom_command(TARGET plugin_module POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy "${ROOT}/LICENSE.txt" "${BUNDLE}/LICENSE.txt" VERBATIM)

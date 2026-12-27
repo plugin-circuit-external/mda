@@ -296,6 +296,8 @@ void MDAEPianoAudioProcessor::processEvents(juce::MidiBuffer &midiMessages)
     // at the start of the block, so these are not sample accurate.
 
     int npos = 0;
+    int lastFrames = 0;
+    bool ended[129] = {};  // note-offs that came when the array was full
     for (const auto metadata : midiMessages) {
         if (metadata.numBytes != 3) continue;
 
@@ -303,6 +305,7 @@ void MDAEPianoAudioProcessor::processEvents(juce::MidiBuffer &midiMessages)
         const auto data1 = metadata.data[1];
         const auto data2 = metadata.data[2];
         const int deltaFrames = metadata.samplePosition;
+        lastFrames = deltaFrames;
 
         switch (data0 & 0xf0) {  // status byte (all channels)
             // Note off
@@ -360,7 +363,8 @@ void MDAEPianoAudioProcessor::processEvents(juce::MidiBuffer &midiMessages)
                         break;
 
                     default:  // all notes off
-                        if (data1 > 0x7A) {
+                        if (data1 > 0x7A || data1 == 0x78) {  // or all sound off
+                            npos = 0;  // also ends the notes from earlier in this block
                             // Setting the decay to 0.99 will fade out
                             // the voice very quickly.
                             for (int v = 0; v < NVOICES; ++v) _voices[v].decay = 0.99f;
@@ -378,8 +382,21 @@ void MDAEPianoAudioProcessor::processEvents(juce::MidiBuffer &midiMessages)
             default: break;
         }
 
-        // Discard events if buffer full!
-        if (npos > EVENTBUFFER) npos -= 3;
+        // Discard events if buffer full! But a note must end, or it hangs.
+        if (npos > EVENTBUFFER) {
+            npos -= 3;
+            if (_notes[npos + 2] == 0) {
+                const int note = _notes[npos + 1];
+                ended[note == SUSTAIN ? 128 : note] = true;
+            }
+        }
+    }
+    for (int i = 0; i < 129; ++i) {
+        if (ended[i]) {
+            _notes[npos++] = lastFrames;
+            _notes[npos++] = i == 128 ? SUSTAIN : i;
+            _notes[npos++] = 0;
+        }
     }
     _notes[npos] = EVENTS_DONE;
     midiMessages.clear();

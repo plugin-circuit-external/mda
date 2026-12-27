@@ -11,6 +11,10 @@
 
 #include "rate.h"
 
+#include "PluginProcessor.h"
+
+#include <cmath>
+
 namespace
 {
 struct Page final : wclap_juce::PageExtension
@@ -28,7 +32,49 @@ struct Page final : wclap_juce::PageExtension
 
     double sent = 0.0;
 };
+
+/** The original's processor between two guards: one bad sample must not come out as a burst, or stay in a filter. On both sides, what isn't
+    a finite number becomes 0 and the rest stays within 100 (+40 dBFS), below that nothing changes. When it happens to the output, the
+    plugin's state is cleared. plugin.cpp creates this one, see CMakeLists.txt. */
+struct GuardedPlugin final : MDA_PROCESSOR
+{
+    using Base = MDA_PROCESSOR;
+    using Base::processBlock;
+
+    void processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override
+    {
+        guard (buffer, getTotalNumInputChannels());
+        Base::processBlock (buffer, midi);
+
+        if (guard (buffer, getTotalNumOutputChannels()))
+            Base::reset();
+    }
+
+private:
+    static bool guard (juce::AudioBuffer<float>& buffer, int numChannels)
+    {
+        auto found = false;
+
+        for (int channel = 0; channel < numChannels; ++channel)
+        {
+            auto* samples = buffer.getWritePointer (channel);
+
+            for (int i = 0; i < buffer.getNumSamples(); ++i)
+            {
+                if (std::abs (samples[i]) <= 100.0f)
+                    continue;
+
+                samples[i] = std::isfinite (samples[i]) ? std::copysign (100.0f, samples[i]) : 0.0f;
+                found = true;
+            }
+        }
+
+        return found;
+    }
+};
 } // namespace
+
+juce::AudioProcessor* createGuardedPlugin() { return new GuardedPlugin(); }
 
 std::unique_ptr<wclap_juce::PageExtension> wclap_juce::createPageExtension() { return std::make_unique<Page>(); }
 

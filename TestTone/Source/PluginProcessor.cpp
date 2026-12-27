@@ -60,6 +60,7 @@ void MDATestToneAudioProcessor::releaseResources()
 void MDATestToneAudioProcessor::reset()
 {
     resetState();
+    _parametersChanged.store(true);  // the sweep starts again
 }
 
 bool MDATestToneAudioProcessor::isBusesLayoutSupported(const BusesLayout &layouts) const

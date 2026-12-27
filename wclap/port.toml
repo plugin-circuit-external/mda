@@ -36,7 +36,7 @@ homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Detune"
 
 [bundle.mda-dither]
 title = "MDA Dither"
-description = "Dither and noise shaping for shorter word lengths"
+description = "Dither and noise shaping for exporting to fewer bits"
 homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Dither"
 
 [bundle.mda-dx10]
@@ -51,12 +51,12 @@ homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Dynamics"
 
 [bundle.mda-envelope]
 title = "MDA Envelope"
-description = "Envelope follower and VCA"
+description = "Replaces the sound by left times the level of the right, or puts its envelope on the right"
 homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Envelope"
 
 [bundle.mda-epiano]
 title = "MDA EPiano"
-description = "Rhodes electric piano"
+description = "Electric piano"
 homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/EPiano"
 
 [bundle.mda-image]
@@ -106,7 +106,7 @@ homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Shepard"
 
 [bundle.mda-splitter]
 title = "MDA Splitter"
-description = "Splits a sound by frequency and level"
+description = "Lets only one range of frequency or level through, used in pairs with one for each part"
 homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/Splitter"
 
 [bundle.mda-stereo]
@@ -121,7 +121,7 @@ homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/SubSynth"
 
 [bundle.mda-testtone]
 title = "MDA TestTone"
-description = "Test signals: sine, sweeps, impulses, white and pink noise"
+description = "Replaces the sound with test signals, silent until a mode is chosen"
 homepage = "https://github.com/hollance/mda-plugins-juce/tree/master/TestTone"
 check_state = "wclap/testtone-sine.bin"
 

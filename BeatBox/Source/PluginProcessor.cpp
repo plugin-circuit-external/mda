@@ -162,6 +162,7 @@ void MDABeatBoxAudioProcessor::resetState()
     sbufpos = sbuflen - 1;
 
     hfil = 0.0f;
+    dyne = 0.0f;
 
     kww = 0.0f;
     ksfx = 0;

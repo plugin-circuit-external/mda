@@ -143,7 +143,7 @@ private:
     // MIDI note on / note off events for the current block. Each event is
     // described by 3 values: delta time, note number, velocity.
     static const int EVENTBUFFER = 3000;
-    int _notes[EVENTBUFFER + 8];
+    int _notes[EVENTBUFFER + 8 + 3 * 129];
 
     // Special event code that marks the end of the MIDI events list.
     const int EVENTS_DONE = 99999999;
