@@ -128,4 +128,4 @@ check_state = "wclap/testtone-sine.bin"
 [upstream]
 repository = "https://github.com/hollance/mda-plugins-juce"
 commit = "552702479a9eac534f3abbf6e878a5eab473e0cb"
-changes = "Built for WebAssembly, with the editor as a separate web module. The filters of JX10 and RezFilter recover when they get unstable, JX10 leaves no notes hanging after a change of its mode, the instruments take up to 1000 events per block, BeatBox's hi-hat works at 192 kHz, Detune sounds the same after a reset, and states with invalid numbers are refused."
+changes = "Built for WebAssembly, with a new interface in place of JUCE's generic one. The filters of JX10 and RezFilter recover when they get unstable, JX10 leaves no notes hanging after a change of its mode, the instruments take up to 1000 events per block, BeatBox's hi-hat works at 192 kHz, Detune sounds the same after a reset, and states with invalid numbers are refused."

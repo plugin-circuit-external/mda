@@ -9,13 +9,13 @@ of its own. No submodules are needed.
 
 ## The editor
 
-The originals have JUCE's generic editor, and so do these. DejaVu Sans replaces the system's font. The window has a corner to resize it
-with. The module sends the sample rate to the page, because some plugins show times and frequencies that depend on it.
+The originals have JUCE's generic editor. These have `circuit-forge`'s own instead (`docs/page.md` there): the same parameters, with a live
+view of the sound.
 
 ## What was changed
 
 - `createEditor()` returns nothing in `module.wasm` (`MDA_HEADLESS`).
-- A guard before and after each plugin: samples that aren't finite numbers become 0, the others stay within ±100 (+40 dBFS). When the output
+- A guard before and after each plugin: samples that aren't finite numbers become 0, the others stay below ±100 (+40 dBFS). When the output
   needed it, the plugin's state is cleared, so nothing stays loud or silent. The four instruments have no input, only the output is guarded.
 - A state with a value that isn't a number is refused. It got into the filters and silenced the plugin until it was started again.
 - RezFilter, JX10: at some high settings the filter gets unstable, and stayed silent for good after reaching infinity. It starts anew now.
@@ -33,7 +33,7 @@ Beside these cases the sound is the same as the original's, bit for bit, in 1540
 
 ## Factory programs
 
-Those of DX10, EPiano, JX10 and Piano are in the menu above the editor and in the parameter Program, as in JUCE's VST3 version.
+Those of DX10, EPiano, JX10 and Piano are in the parameter Program, as in JUCE's VST3 version.
 
 ## What doesn't work, as in the original
 
