@@ -26,10 +26,13 @@ with. The module sends the sample rate to the page, because some plugins show ti
 
 Beside these cases the sound is the same as the original's, bit for bit, in 1540 native renders.
 
+## Factory programs
+
+Those of DX10, EPiano, JX10 and Piano are in the menu above the editor and in the parameter Program, as in JUCE's VST3 version.
+
 ## What doesn't work, as in the original
 
-- DX10, EPiano, JX10 and Piano have factory programs, and a WCLAP host can't list JUCE's programs. The first one is loaded. Program changes
-  over MIDI don't arrive in the original either.
+- Program changes by MIDI do nothing in EPiano and Piano.
 - TestTone is silent until a mode is chosen, and RezFilter with a low Freq and no modulation.
 - EPiano's modulation wheel only works for the block that it arrives in.
 - Loudness: below 0 dB the right channel's filter also hears the left one.
